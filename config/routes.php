@@ -34,10 +34,22 @@ $router->add('/can-bo/cay-trong/gui-duyet/{id:\d+}', ['controller' => 'Staff', '
 $router->add('/can-bo/cay-trong/xoa/{id:\d+}', ['controller' => 'Staff', 'action' => 'deleteCrop']);
 $router->add('/can-bo/lich-thoi-vu', ['controller' => 'Staff', 'action' => 'calendars']);
 $router->add('/can-bo/lich-thoi-vu/luu', ['controller' => 'Staff', 'action' => 'storeCalendar']);
+$router->add('/can-bo/lich-thoi-vu/sua/{id:\d+}', ['controller' => 'Staff', 'action' => 'editCalendar']);
+$router->add('/can-bo/lich-thoi-vu/cap-nhat/{id:\d+}', ['controller' => 'Staff', 'action' => 'updateCalendar']);
+$router->add('/can-bo/lich-thoi-vu/gui-duyet/{id:\d+}', ['controller' => 'Staff', 'action' => 'submitCalendar']);
+$router->add('/can-bo/lich-thoi-vu/xoa/{id:\d+}', ['controller' => 'Staff', 'action' => 'deleteCalendar']);
 $router->add('/can-bo/ky-thuat', ['controller' => 'Staff', 'action' => 'careStages']);
 $router->add('/can-bo/ky-thuat/luu', ['controller' => 'Staff', 'action' => 'storeCareStage']);
+$router->add('/can-bo/ky-thuat/sua/{id:\d+}', ['controller' => 'Staff', 'action' => 'editCareStage']);
+$router->add('/can-bo/ky-thuat/cap-nhat/{id:\d+}', ['controller' => 'Staff', 'action' => 'updateCareStage']);
+$router->add('/can-bo/ky-thuat/gui-duyet/{id:\d+}', ['controller' => 'Staff', 'action' => 'submitCareStage']);
+$router->add('/can-bo/ky-thuat/xoa/{id:\d+}', ['controller' => 'Staff', 'action' => 'deleteCareStage']);
 $router->add('/can-bo/canh-bao', ['controller' => 'Staff', 'action' => 'staffAlerts']);
 $router->add('/can-bo/canh-bao/luu', ['controller' => 'Staff', 'action' => 'storeAlert']);
+$router->add('/can-bo/canh-bao/sua/{id:\d+}', ['controller' => 'Staff', 'action' => 'editAlert']);
+$router->add('/can-bo/canh-bao/cap-nhat/{id:\d+}', ['controller' => 'Staff', 'action' => 'updateAlert']);
+$router->add('/can-bo/canh-bao/gui-duyet/{id:\d+}', ['controller' => 'Staff', 'action' => 'submitAlert']);
+$router->add('/can-bo/canh-bao/xoa/{id:\d+}', ['controller' => 'Staff', 'action' => 'deleteAlert']);
 
 // Admin routes
 $router->add('/admin/dashboard', ['controller' => 'Admin', 'action' => 'dashboard']);
@@ -55,6 +67,8 @@ $router->add('/admin/duyet/lich/{id:\d+}', ['controller' => 'Admin', 'action' =>
 $router->add('/admin/tra-lai/lich/{id:\d+}', ['controller' => 'Admin', 'action' => 'rejectCalendar']);
 $router->add('/admin/duyet/ky-thuat/{id:\d+}', ['controller' => 'Admin', 'action' => 'approveCareStage']);
 $router->add('/admin/tra-lai/ky-thuat/{id:\d+}', ['controller' => 'Admin', 'action' => 'rejectCareStage']);
+$router->add('/admin/duyet/canh-bao/{id:\d+}', ['controller' => 'Admin', 'action' => 'approveAlert']);
+$router->add('/admin/tra-lai/canh-bao/{id:\d+}', ['controller' => 'Admin', 'action' => 'rejectAlert']);
 $router->add('/admin/don-vi', ['controller' => 'Admin', 'action' => 'units']);
 $router->add('/admin/don-vi/luu', ['controller' => 'Admin', 'action' => 'storeUnit']);
 $router->add('/admin/don-vi/cap-nhat/{id:\d+}', ['controller' => 'Admin', 'action' => 'updateUnit']);

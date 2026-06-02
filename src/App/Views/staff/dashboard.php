@@ -8,11 +8,19 @@ function staffStatusBadge($status) {
     return match($status) {
         'da_duyet' => '<span class="status-badge status-approved">Đã duyệt</span>',
         'cho_duyet' => '<span class="status-badge status-pending">Chờ duyệt</span>',
-        'tra_lai' => '<span class="status-badge status-rejected">Trả lại</span>',
+        'tra_lai' => '<span class="status-badge status-rejected">Đã bị trả lại</span>',
         'nhap' => '<span class="status-badge status-draft">Bản nháp</span>',
-        'an' => '<span class="status-badge status-hidden">Đã ẩn</span>',
+        'an' => '<span class="status-badge status-hidden">Không đăng thành công</span>',
         default => '<span class="status-badge status-draft">' . htmlspecialchars($status) . '</span>',
     };
+}
+
+function staffExcerpt($text, $max = 120) {
+    $text = (string)$text;
+    if (function_exists('mb_strimwidth')) {
+        return mb_strimwidth($text, 0, $max, '...');
+    }
+    return strlen($text) > $max ? substr($text, 0, $max - 3) . '...' : $text;
 }
 ?>
 
@@ -64,9 +72,14 @@ function staffStatusBadge($status) {
                     <div class="empty-state py-4"><p class="mb-0">Chưa có dữ liệu</p></div>
                 <?php else: ?>
                     <?php foreach ($recentCrops as $item): ?>
-                        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-                            <span class="fw-semibold" style="font-size:.88rem;"><?= htmlspecialchars($item['ten_cay']) ?></span>
-                            <?= staffStatusBadge($item['trang_thai']) ?>
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold" style="font-size:.88rem;"><?= htmlspecialchars($item['ten_cay']) ?></span>
+                                <?= staffStatusBadge($item['trang_thai']) ?>
+                            </div>
+                            <?php if (($item['trang_thai'] ?? '') === 'tra_lai' && !empty($item['ghi_chu_duyet'])): ?>
+                                <div class="small text-muted mt-1"><strong>Lý do trả lại:</strong> <?= htmlspecialchars(staffExcerpt($item['ghi_chu_duyet'], 120)) ?></div>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -84,6 +97,9 @@ function staffStatusBadge($status) {
                         <div class="px-3 py-2 border-bottom">
                             <div class="fw-semibold" style="font-size:.88rem;"><?= htmlspecialchars($item['ten_cay']) ?></div>
                             <div class="small text-muted">T<?= (int)$item['thang_xuat_hien'] ?> — <?= htmlspecialchars($item['giai_doan']) ?></div>
+                            <?php if (($item['trang_thai'] ?? '') === 'tra_lai' && !empty($item['ghi_chu_duyet'])): ?>
+                                <div class="small text-muted mt-1"><strong>Lý do trả lại:</strong> <?= htmlspecialchars(staffExcerpt($item['ghi_chu_duyet'], 120)) ?></div>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -101,6 +117,9 @@ function staffStatusBadge($status) {
                         <div class="px-3 py-2 border-bottom">
                             <div class="fw-semibold" style="font-size:.88rem;"><?= htmlspecialchars($item['ten_cay']) ?></div>
                             <div class="small text-muted">Bước <?= (int)$item['thu_tu'] ?> — <?= htmlspecialchars($item['ten_giai_doan']) ?></div>
+                            <?php if (($item['trang_thai'] ?? '') === 'tra_lai' && !empty($item['ghi_chu_duyet'])): ?>
+                                <div class="small text-muted mt-1"><strong>Lý do trả lại:</strong> <?= htmlspecialchars(staffExcerpt($item['ghi_chu_duyet'], 120)) ?></div>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>

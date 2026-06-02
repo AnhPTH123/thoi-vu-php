@@ -58,7 +58,22 @@ if ($ref === 'vu-mua') {
 
                 <?php if (!empty($crop['anh_chinh'])): ?>
                     <div class="mb-3">
-                        <img src="<?= BASE_URL ?>/uploads/covers/<?= htmlspecialchars($crop['anh_chinh']) ?>" class="rounded-3 w-100" style="max-height:260px;object-fit:cover;" alt="<?= htmlspecialchars($crop['ten_cay']) ?>">
+                        <button type="button" class="btn p-0 border-0 w-100" data-bs-toggle="modal" data-bs-target="#cropImageModal">
+                            <img src="<?= BASE_URL ?>/uploads/covers/<?= htmlspecialchars($crop['anh_chinh']) ?>" class="rounded-3 w-100" style="max-height:260px;object-fit:cover;" alt="<?= htmlspecialchars($crop['ten_cay']) ?>">
+                        </button>
+                    </div>
+                    <div class="modal fade" id="cropImageModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Ảnh cây trồng</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-0">
+                                    <img src="<?= BASE_URL ?>/uploads/covers/<?= htmlspecialchars($crop['anh_chinh']) ?>" class="w-100" style="max-height:80vh;object-fit:contain;" alt="<?= htmlspecialchars($crop['ten_cay']) ?>">
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 <?php endif; ?>
 

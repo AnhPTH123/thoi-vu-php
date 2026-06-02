@@ -8,11 +8,11 @@
     <a href="<?= BASE_URL ?>/can-bo/cay-trong" class="btn btn-outline-custom btn-sm"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
 </div>
 
-<?php if (!empty($crop['ghi_chu_duyet'])): ?>
+<?php if (($crop['trang_thai'] ?? '') === 'tra_lai' && !empty($crop['ghi_chu_duyet'])): ?>
     <div class="alert alert-warning d-flex align-items-start gap-2 mb-4">
         <i class="fas fa-comment-dots mt-1"></i>
         <div>
-            <strong>Ghi chú từ quản trị viên:</strong><br>
+            <strong>Lý do trả lại:</strong><br>
             <?= nl2br(htmlspecialchars($crop['ghi_chu_duyet'])) ?>
         </div>
     </div>

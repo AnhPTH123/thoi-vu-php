@@ -5,9 +5,9 @@ function cropStatusBadge($status) {
     return match($status) {
         'da_duyet' => '<span class="status-badge status-approved">Đã duyệt</span>',
         'cho_duyet' => '<span class="status-badge status-pending">Chờ duyệt</span>',
-        'tra_lai' => '<span class="status-badge status-rejected">Trả lại</span>',
+        'tra_lai' => '<span class="status-badge status-rejected">Đã bị trả lại</span>',
         'nhap' => '<span class="status-badge status-draft">Bản nháp</span>',
-        'an' => '<span class="status-badge status-hidden">Đã ẩn</span>',
+        'an' => '<span class="status-badge status-hidden">Không đăng thành công</span>',
         default => '<span class="status-badge status-draft">' . htmlspecialchars($status) . '</span>',
     };
 }
@@ -27,13 +27,14 @@ function cropStatusBadge($status) {
                     <th>Tên cây</th>
                     <th>Loại</th>
                     <th>Trạng thái</th>
+                    <th style="min-width:260px;">Lý do trả lại</th>
                     <th>Ngày tạo</th>
                     <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($crops)): ?>
-                    <tr><td colspan="5">
+                    <tr><td colspan="6">
                         <div class="empty-state py-4">
                             <i class="fas fa-seedling d-block"></i>
                             <p class="mb-0">Bạn chưa tạo cây trồng nào. Hãy bắt đầu bằng nút "Thêm cây trồng".</p>
@@ -48,6 +49,16 @@ function cropStatusBadge($status) {
                             </td>
                             <td><span class="crop-type-badge"><i class="fas fa-tag"></i> <?= htmlspecialchars($crop['ten_loai']) ?></span></td>
                             <td><?= cropStatusBadge($crop['trang_thai']) ?></td>
+                            <td>
+                                <?php if (($crop['trang_thai'] ?? '') === 'tra_lai' && !empty($crop['ghi_chu_duyet'])): ?>
+                                    <div class="small">
+                                        <strong>Lý do trả lại:</strong><br>
+                                        <?= nl2br(htmlspecialchars($crop['ghi_chu_duyet'])) ?>
+                                    </div>
+                                <?php else: ?>
+                                    <span class="text-muted">—</span>
+                                <?php endif; ?>
+                            </td>
                             <td class="text-muted" style="font-size:.85rem;"><?= htmlspecialchars($crop['ngay_tao']) ?></td>
                             <td class="text-end">
                                 <a href="<?= BASE_URL ?>/can-bo/cay-trong/sua/<?= (int)$crop['id'] ?>" class="btn btn-outline-primary btn-sm">

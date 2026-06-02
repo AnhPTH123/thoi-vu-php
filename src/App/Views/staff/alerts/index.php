@@ -2,6 +2,27 @@
 /** @var array $alerts */
 /** @var array $crops */
 /** @var array $currentUser */
+
+function alertStatusBadge($status) {
+    return match($status) {
+        'nhap' => '<span class="status-badge status-pending">Đang chờ duyệt</span>',
+        'hien_thi' => '<span class="status-badge status-approved">Đăng thành công</span>',
+        'an' => '<span class="status-badge status-rejected">Không đăng thành công / Đã bị trả lại</span>',
+        'het_han' => '<span class="status-badge status-hidden">Hết hạn</span>',
+        default => '<span class="status-badge status-draft">' . htmlspecialchars((string)$status) . '</span>',
+    };
+}
+
+function alertExcerpt($text, $max = 140) {
+    $text = trim((string)$text);
+    if ($text === '') {
+        return '—';
+    }
+    if (function_exists('mb_strimwidth')) {
+        return mb_strimwidth($text, 0, $max, '...');
+    }
+    return strlen($text) > $max ? substr($text, 0, $max - 3) . '...' : $text;
+}
 ?>
 <h1 class="h4 fw-bold mb-4"><i class="fas fa-exclamation-triangle me-2" style="color:var(--danger);"></i>Đăng cảnh báo thời vụ</h1>
 
@@ -79,7 +100,11 @@
                         <div class="alert-title"><?= htmlspecialchars($alert['tieu_de']) ?></div>
                         <span class="alert-type-badge bg-danger bg-opacity-10 text-danger"><?= htmlspecialchars($typeName) ?></span>
                     </div>
-                    <p class="small mb-2"><?= nl2br(htmlspecialchars($alert['noi_dung'])) ?></p>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <?= alertStatusBadge($alert['trang_thai'] ?? '') ?>
+                        <span class="small text-muted"><i class="fas fa-clock me-1"></i><?= htmlspecialchars($alert['ngay_tao'] ?? '') ?></span>
+                    </div>
+                    <p class="small mb-2"><?= nl2br(htmlspecialchars(alertExcerpt($alert['noi_dung'] ?? ''))) ?></p>
                     <div class="small text-muted">
                         <i class="fas fa-clock me-1"></i>Từ <?= htmlspecialchars($alert['thoi_gian_bat_dau']) ?>
                         đến <?= htmlspecialchars($alert['thoi_gian_ket_thuc']) ?>
@@ -87,6 +112,31 @@
                     <?php if (!empty($alert['ten_cay'])): ?>
                         <div class="small text-muted mt-1"><i class="fas fa-leaf me-1"></i><?= htmlspecialchars($alert['ten_cay']) ?></div>
                     <?php endif; ?>
+
+                    <?php if (($alert['trang_thai'] ?? '') === 'an' && !empty($alert['ghi_chu_duyet'])): ?>
+                        <div class="mt-2 p-2 rounded" style="background: rgba(255,193,7,.15); font-size:.85rem;">
+                            <strong>Lý do trả lại:</strong><br>
+                            <?= nl2br(htmlspecialchars($alert['ghi_chu_duyet'])) ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <?php if (($alert['trang_thai'] ?? '') !== 'hien_thi'): ?>
+                            <a href="<?= BASE_URL ?>/can-bo/canh-bao/sua/<?= (int)$alert['id'] ?>" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-edit me-1"></i>Sửa
+                            </a>
+                            <?php if (($alert['trang_thai'] ?? '') === 'an'): ?>
+                                <form method="POST" action="<?= BASE_URL ?>/can-bo/canh-bao/gui-duyet/<?= (int)$alert['id'] ?>" class="d-inline">
+                                    <button class="btn btn-outline-success btn-sm" title="Gửi lại duyệt"><i class="fas fa-paper-plane me-1"></i>Gửi lại</button>
+                                </form>
+                            <?php endif; ?>
+                            <form method="POST" action="<?= BASE_URL ?>/can-bo/canh-bao/xoa/<?= (int)$alert['id'] ?>" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa cảnh báo này?');">
+                                <button class="btn btn-outline-danger btn-sm"><i class="fas fa-trash me-1"></i>Xóa</button>
+                            </form>
+                        <?php else: ?>
+                            <span class="text-muted small">Cảnh báo đang hiển thị</span>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         <?php endforeach; ?>

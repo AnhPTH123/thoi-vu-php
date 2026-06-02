@@ -778,6 +778,23 @@ body.layout-panel {
 .modal-header .modal-title { font-weight: 700; font-size: 1rem; }
 .modal-body { padding: 1.5rem; }
 .modal-footer { border-top: 1px solid var(--border-default); padding: 1rem 1.5rem; }
+.detail-text { overflow-wrap: anywhere; word-break: break-word; line-height: 1.6; }
+.detail-scroll { max-height: 260px; overflow: auto; padding-right: .25rem; }
+.detail-section { text-align: left; }
+.detail-section .card-body { font-size: .9rem; }
+.detail-section .info-box { height: 100%; overflow-wrap: anywhere; }
+.detail-section .card-header-custom {
+    background: linear-gradient(90deg, rgba(16,185,129,.14), rgba(14,165,233,.14));
+    border-bottom-color: rgba(14,165,233,.25);
+}
+.detail-section .card-header-custom i { color: #16a34a; }
+.detail-image {
+    min-height: 220px; background: var(--gray-50); border: 1px dashed var(--border-default);
+    border-radius: var(--radius); display: flex; align-items: center; justify-content: center;
+    padding: .75rem; text-align: left;
+}
+.detail-image-img { max-height: 320px; width: 100%; height: auto; object-fit: contain; }
+.detail-placeholder { width: 100%; text-align: left; }
 
 /* ===== FLASH MESSAGES ===== */
 .flash-message { border-radius: var(--radius); border: none; box-shadow: var(--shadow-sm); font-size: .88rem; font-weight: 500; animation: slideDown .35s var(--ease); }

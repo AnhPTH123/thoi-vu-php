@@ -81,7 +81,7 @@ class Crop extends BaseModel
             $sql .= " AND ltv.id_don_vi = :unit_id";
         }
 
-        $sql .= " ORDER BY c.ten_cay ASC LIMIT :limit";
+        $sql .= " ORDER BY c.ngay_tao DESC LIMIT :limit";
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(':month', (int)$month, \PDO::PARAM_INT);

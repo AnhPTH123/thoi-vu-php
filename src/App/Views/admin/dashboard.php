@@ -3,7 +3,29 @@
 /** @var array $pendingCrops */
 /** @var array $pendingCalendars */
 /** @var array $pendingCareStages */
+/** @var array $latestAlerts */
 /** @var array $currentUser */
+
+function adminExcerpt($text, $max = 110) {
+    $text = trim((string)$text);
+    if ($text === '') {
+        return '—';
+    }
+    if (function_exists('mb_strimwidth')) {
+        return mb_strimwidth($text, 0, $max, '...');
+    }
+    return strlen($text) > $max ? substr($text, 0, $max - 3) . '...' : $text;
+}
+
+function adminAlertStatus($status) {
+    return match($status) {
+        'nhap' => '<span class="status-badge status-pending">Chờ duyệt</span>',
+        'hien_thi' => '<span class="status-badge status-approved">Đang hiển thị</span>',
+        'an' => '<span class="status-badge status-rejected">Bị trả lại</span>',
+        'het_han' => '<span class="status-badge status-hidden">Hết hạn</span>',
+        default => '<span class="status-badge status-draft">' . htmlspecialchars((string)$status) . '</span>',
+    };
+}
 ?>
 <h1 class="h4 fw-bold mb-4"><i class="fas fa-tachometer-alt me-2" style="color:var(--primary);"></i>Bảng điều khiển quản trị</h1>
 
@@ -48,7 +70,7 @@
 
 <!-- Pending Items -->
 <div class="row g-4">
-    <div class="col-lg-4">
+    <div class="col-xl-3 col-lg-6">
         <div class="card-custom h-100">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
                 <span><i class="fas fa-leaf me-1"></i> Cây trồng chờ duyệt</span>
@@ -73,7 +95,7 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-4">
+    <div class="col-xl-3 col-lg-6">
         <div class="card-custom h-100">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
                 <span><i class="fas fa-calendar-alt me-1"></i> Lịch thời vụ chờ duyệt</span>
@@ -95,7 +117,7 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-4">
+    <div class="col-xl-3 col-lg-6">
         <div class="card-custom h-100">
             <div class="card-header-custom d-flex justify-content-between align-items-center">
                 <span><i class="fas fa-book-open me-1"></i> Kỹ thuật chờ duyệt</span>
@@ -111,6 +133,39 @@
                         <div class="px-3 py-2 border-bottom">
                             <div class="fw-semibold" style="font-size:.88rem;"><?= htmlspecialchars($row['ten_cay']) ?></div>
                             <div class="small text-muted">Bước <?= (int)$row['thu_tu'] ?> — <?= htmlspecialchars($row['ten_giai_doan']) ?></div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6">
+        <div class="card-custom h-100">
+            <div class="card-header-custom d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-bell me-1"></i> Cảnh báo mới nhất</span>
+            </div>
+            <div class="card-body p-0">
+                <?php if (empty($latestAlerts)): ?>
+                    <div class="empty-state py-4"><p class="mb-0 small">Không có cảnh báo chờ duyệt</p></div>
+                <?php else: ?>
+                    <?php foreach (array_slice($latestAlerts, 0, 6) as $row): ?>
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="fw-semibold" style="font-size:.88rem;">
+                                    <?= htmlspecialchars($row['tieu_de'] ?? '—') ?>
+                                </div>
+                                <?= adminAlertStatus($row['trang_thai'] ?? '') ?>
+                            </div>
+                            <div class="small text-muted d-flex flex-wrap gap-2">
+                                <?= htmlspecialchars($row['ten_can_bo'] ?? '—') ?>
+                                <?php if (!empty($row['ten_don_vi'])): ?>
+                                    · <?= htmlspecialchars($row['ten_don_vi']) ?>
+                                <?php endif; ?>
+                            </div>
+                            <div class="small mt-1">
+                                <?= nl2br(htmlspecialchars(adminExcerpt($row['noi_dung'] ?? ''))) ?>
+                            </div>
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>

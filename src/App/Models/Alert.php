@@ -6,7 +6,40 @@ class Alert extends BaseModel
 {
     protected $table = 'canh_bao';
 
-    public function getActiveByUnit($unitId = null, $limit = 10, $cropId = null)
+    public function getLatestPendingForApproval($limit = 6)
+    {
+        $sql = "SELECT cb.*, dv.ten_don_vi, c.ten_cay, tk.ho_ten AS ten_can_bo
+                FROM {$this->table} cb
+                LEFT JOIN tinh_sl dv ON dv.id = cb.id_don_vi
+                LEFT JOIN cay_trong c ON c.id = cb.id_cay
+                INNER JOIN tai_khoan tk ON tk.id = cb.id_can_bo
+                WHERE cb.trang_thai = 'nhap'
+                ORDER BY cb.ngay_tao DESC
+                LIMIT :limit";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':limit', (int)$limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function getLatest($limit = 6)
+    {
+        $sql = "SELECT cb.*, dv.ten_don_vi, c.ten_cay, tk.ho_ten AS ten_can_bo
+                FROM {$this->table} cb
+                LEFT JOIN tinh_sl dv ON dv.id = cb.id_don_vi
+                LEFT JOIN cay_trong c ON c.id = cb.id_cay
+                LEFT JOIN tai_khoan tk ON tk.id = cb.id_can_bo
+                ORDER BY cb.ngay_tao DESC
+                LIMIT :limit";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':limit', (int)$limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function getActiveByUnit($unitId = null, $limit = 10, $cropId = null, $prioritizeImportant = false)
     {
         $sql = "SELECT cb.*, dv.ten_don_vi, c.ten_cay
                 FROM {$this->table} cb
@@ -26,7 +59,11 @@ class Alert extends BaseModel
             $params['crop_id'] = $cropId;
         }
 
-        $sql .= " ORDER BY cb.thoi_gian_bat_dau DESC LIMIT :limit";
+        if ($prioritizeImportant) {
+            $sql .= " ORDER BY (cb.loai_canh_bao = 'thoi_vu') DESC, cb.ngay_tao DESC, cb.thoi_gian_bat_dau DESC LIMIT :limit";
+        } else {
+            $sql .= " ORDER BY cb.ngay_tao DESC, cb.thoi_gian_bat_dau DESC LIMIT :limit";
+        }
 
         $stmt = $this->db->prepare($sql);
         foreach ($params as $key => $value) {
@@ -47,6 +84,20 @@ class Alert extends BaseModel
                 ORDER BY cb.ngay_tao DESC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute(['staff' => $staffId]);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function getPendingForApproval()
+    {
+        $sql = "SELECT cb.*, dv.ten_don_vi, c.ten_cay, tk.ho_ten AS ten_can_bo
+                FROM {$this->table} cb
+                LEFT JOIN tinh_sl dv ON dv.id = cb.id_don_vi
+                LEFT JOIN cay_trong c ON c.id = cb.id_cay
+                INNER JOIN tai_khoan tk ON tk.id = cb.id_can_bo
+                WHERE cb.trang_thai = 'nhap'
+                ORDER BY cb.ngay_tao ASC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }

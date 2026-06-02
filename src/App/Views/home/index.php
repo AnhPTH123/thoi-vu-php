@@ -7,6 +7,7 @@
 /** @var array $activeSeasons */
 /** @var array $recommendedCrops */
 /** @var array $alerts */
+/** @var array $newCrops */
 /** @var array $currentUser */
 $weatherUnitId = $weatherUnitId ?? ($selectedUnitId ?: 2);
 $monthNames = ['', 'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
@@ -77,6 +78,39 @@ foreach ($districts as $d) {
         <?php else: ?>
             <div class="row g-3 mb-4">
                 <?php foreach ($recommendedCrops as $crop): ?>
+                    <div class="col-md-6">
+                        <div class="crop-card">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="d-flex align-items-center gap-2">
+                                    <?php if (!empty($crop['anh_chinh'])): ?>
+                                        <img src="<?= BASE_URL ?>/uploads/covers/<?= htmlspecialchars($crop['anh_chinh']) ?>" class="rounded" style="width:48px;height:48px;object-fit:cover;" alt="">
+                                    <?php else: ?>
+                                        <div class="rounded d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:var(--primary-50);color:var(--primary);"><i class="fas fa-seedling"></i></div>
+                                    <?php endif; ?>
+                                    <div>
+                                        <div class="crop-name"><?= htmlspecialchars($crop['ten_cay']) ?></div>
+                                        <div class="crop-local-name"><?= htmlspecialchars($crop['ten_dia_phuong'] ?: 'Tên phổ thông') ?></div>
+                                    </div>
+                                </div>
+                                <span class="crop-type-badge"><i class="fas fa-tag"></i> <?= htmlspecialchars($crop['ten_loai']) ?></span>
+                            </div>
+                            <a class="btn btn-outline-custom btn-sm mt-auto" href="<?= BASE_URL ?>/cay-trong/<?= (int)$crop['id'] ?>?don_vi=<?= (int)$selectedUnitId ?>">
+                                <i class="fas fa-arrow-right me-1"></i>Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+
+        <!-- New Crops -->
+        <?php if (!empty($newCrops)): ?>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="section-title mb-0"><i class="fas fa-seedling"></i> Cây trồng mới cập nhật</h3>
+                <a href="<?= BASE_URL ?>/tra-cuu/cay-trong?don_vi=<?= (int)$selectedUnitId ?>" class="btn btn-outline-custom btn-sm">Xem danh sách</a>
+            </div>
+            <div class="row g-3 mb-4">
+                <?php foreach (array_slice($newCrops, 0, 4) as $crop): ?>
                     <div class="col-md-6">
                         <div class="crop-card">
                             <div class="d-flex justify-content-between align-items-start">

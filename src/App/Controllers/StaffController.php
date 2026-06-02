@@ -236,6 +236,108 @@ class StaffController extends BaseController
         ]);
     }
 
+    public function editCalendar($id)
+    {
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->calendarModel->findById((int)$id);
+
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền sửa bản ghi này.', 'danger');
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $crops = $this->cropModel->getByCreator($staffId);
+        $seasons = $this->seasonModel->findAll();
+
+        $this->view('staff/calendars/edit', [
+            'record' => $record,
+            'crops' => $crops,
+            'seasons' => $seasons,
+            'title' => 'Sửa lịch thời vụ',
+        ]);
+    }
+
+    public function updateCalendar($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->calendarModel->findById((int)$id);
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền cập nhật bản ghi này.', 'danger');
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $this->calendarModel->update((int)$id, [
+            'id_cay' => (int)($_POST['id_cay'] ?? $record['id_cay']),
+            'id_vu' => (int)($_POST['id_vu'] ?? $record['id_vu']),
+            'thang_xuat_hien' => (int)($_POST['thang_xuat_hien'] ?? $record['thang_xuat_hien']),
+            'giai_doan' => trim($_POST['giai_doan'] ?? ''),
+            'viec_can_lam' => trim($_POST['viec_can_lam'] ?? ''),
+            'luu_y' => trim($_POST['luu_y'] ?? ''),
+            'trang_thai' => 'cho_duyet',
+            'ghi_chu_duyet' => null,
+        ]);
+
+        $this->setFlashMessage('Đã cập nhật và gửi lại duyệt lịch thời vụ.', 'success');
+        $this->redirect('can-bo/lich-thoi-vu');
+    }
+
+    public function submitCalendar($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->calendarModel->findById((int)$id);
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền gửi duyệt bản ghi này.', 'danger');
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $this->calendarModel->update((int)$id, [
+            'trang_thai' => 'cho_duyet',
+            'ghi_chu_duyet' => null,
+        ]);
+
+        $this->setFlashMessage('Đã gửi lại duyệt thành công.', 'success');
+        $this->redirect('can-bo/lich-thoi-vu');
+    }
+
+    public function deleteCalendar($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->calendarModel->findById((int)$id);
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền xóa bản ghi này.', 'danger');
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        if (($record['trang_thai'] ?? '') === 'da_duyet') {
+            $this->setFlashMessage('Bản ghi đã được duyệt nên không thể xóa.', 'warning');
+            $this->redirect('can-bo/lich-thoi-vu');
+            return;
+        }
+
+        $this->calendarModel->delete((int)$id);
+        $this->setFlashMessage('Đã xóa bản ghi lịch thời vụ.', 'success');
+        $this->redirect('can-bo/lich-thoi-vu');
+    }
+
     public function storeCalendar()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -270,6 +372,106 @@ class StaffController extends BaseController
             'records' => $records,
             'title' => 'Soạn kỹ thuật chăm sóc',
         ]);
+    }
+
+    public function editCareStage($id)
+    {
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->careStageModel->findById((int)$id);
+
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền sửa bản ghi này.', 'danger');
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $crop = $this->cropModel->findById((int)$record['id_cay']);
+
+        $this->view('staff/care_stages/edit', [
+            'record' => $record,
+            'crop' => $crop,
+            'title' => 'Sửa kỹ thuật chăm sóc',
+        ]);
+    }
+
+    public function updateCareStage($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->careStageModel->findById((int)$id);
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền cập nhật bản ghi này.', 'danger');
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $this->careStageModel->update((int)$id, [
+            'ten_giai_doan' => trim($_POST['ten_giai_doan'] ?? ''),
+            'thoi_gian_ke_tu_gieo' => trim($_POST['thoi_gian_ke_tu_gieo'] ?? ''),
+            'noi_dung_ky_thuat' => trim($_POST['noi_dung_ky_thuat'] ?? ''),
+            'tuoi_nuoc' => trim($_POST['tuoi_nuoc'] ?? ''),
+            'bon_phan' => trim($_POST['bon_phan'] ?? ''),
+            'sau_benh_thuong_gap' => trim($_POST['sau_benh_thuong_gap'] ?? ''),
+            'trang_thai' => 'cho_duyet',
+            'ghi_chu_duyet' => null,
+        ]);
+
+        $this->setFlashMessage('Đã cập nhật và gửi lại duyệt kỹ thuật chăm sóc.', 'success');
+        $this->redirect('can-bo/ky-thuat');
+    }
+
+    public function submitCareStage($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->careStageModel->findById((int)$id);
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền gửi duyệt bản ghi này.', 'danger');
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $this->careStageModel->update((int)$id, [
+            'trang_thai' => 'cho_duyet',
+            'ghi_chu_duyet' => null,
+        ]);
+
+        $this->setFlashMessage('Đã gửi lại duyệt thành công.', 'success');
+        $this->redirect('can-bo/ky-thuat');
+    }
+
+    public function deleteCareStage($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $record = $this->careStageModel->findById((int)$id);
+        if (!$record || (int)$record['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền xóa bản ghi này.', 'danger');
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        if (($record['trang_thai'] ?? '') === 'da_duyet') {
+            $this->setFlashMessage('Bản ghi đã được duyệt nên không thể xóa.', 'warning');
+            $this->redirect('can-bo/ky-thuat');
+            return;
+        }
+
+        $this->careStageModel->delete((int)$id);
+        $this->setFlashMessage('Đã xóa giai đoạn kỹ thuật.', 'success');
+        $this->redirect('can-bo/ky-thuat');
     }
 
     public function storeCareStage()
@@ -356,11 +558,134 @@ class StaffController extends BaseController
             'id_cay' => $_POST['id_cay'] !== '' ? (int)$_POST['id_cay'] : null,
             'thoi_gian_bat_dau' => date('Y-m-d H:i:s', strtotime($start)),
             'thoi_gian_ket_thuc' => date('Y-m-d H:i:s', strtotime($end)),
-            'trang_thai' => 'hien_thi',
+            'trang_thai' => 'nhap',
+            'ghi_chu_duyet' => null,
             'id_can_bo' => (int)$this->auth->getUserId(),
         ]);
 
-        $this->setFlashMessage('Đã đăng cảnh báo thời vụ thành công.', 'success');
+        $this->setFlashMessage('Đã gửi cảnh báo thời vụ để duyệt.', 'success');
+        $this->redirect('can-bo/canh-bao');
+    }
+
+    public function editAlert($id)
+    {
+        $staffId = (int)$this->auth->getUserId();
+        $alert = $this->alertModel->findById((int)$id);
+
+        if (!$alert || (int)$alert['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền sửa cảnh báo này.', 'danger');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        if (($alert['trang_thai'] ?? '') === 'hien_thi') {
+            $this->setFlashMessage('Cảnh báo đang hiển thị nên không thể sửa. Vui lòng tạo cảnh báo mới nếu cần.', 'warning');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $staffCrops = $this->cropModel->getByCreator($staffId);
+
+        $this->view('staff/alerts/edit', [
+            'alert' => $alert,
+            'crops' => $staffCrops,
+            'title' => 'Sửa cảnh báo thời vụ',
+        ]);
+    }
+
+    public function updateAlert($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $alert = $this->alertModel->findById((int)$id);
+        if (!$alert || (int)$alert['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền cập nhật cảnh báo này.', 'danger');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        if (($alert['trang_thai'] ?? '') === 'hien_thi') {
+            $this->setFlashMessage('Cảnh báo đang hiển thị nên không thể sửa.', 'warning');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $start = $_POST['thoi_gian_bat_dau'] ?? ($alert['thoi_gian_bat_dau'] ?? date('Y-m-d H:i:s'));
+        $end = $_POST['thoi_gian_ket_thuc'] ?? ($alert['thoi_gian_ket_thuc'] ?? date('Y-m-d H:i:s', strtotime('+3 day')));
+
+        $this->alertModel->update((int)$id, [
+            'tieu_de' => trim($_POST['tieu_de'] ?? ''),
+            'noi_dung' => trim($_POST['noi_dung'] ?? ''),
+            'loai_canh_bao' => trim($_POST['loai_canh_bao'] ?? 'thoi_vu'),
+            'id_don_vi' => $this->getAssignedUnitId(),
+            'id_cay' => ($_POST['id_cay'] ?? '') !== '' ? (int)$_POST['id_cay'] : null,
+            'thoi_gian_bat_dau' => date('Y-m-d H:i:s', strtotime((string)$start)),
+            'thoi_gian_ket_thuc' => date('Y-m-d H:i:s', strtotime((string)$end)),
+            'trang_thai' => 'nhap',
+            'ghi_chu_duyet' => null,
+        ]);
+
+        $this->setFlashMessage('Đã cập nhật và gửi lại duyệt cảnh báo.', 'success');
+        $this->redirect('can-bo/canh-bao');
+    }
+
+    public function submitAlert($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $alert = $this->alertModel->findById((int)$id);
+        if (!$alert || (int)$alert['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền gửi duyệt cảnh báo này.', 'danger');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        if (($alert['trang_thai'] ?? '') === 'hien_thi') {
+            $this->setFlashMessage('Cảnh báo đã được duyệt và đang hiển thị.', 'info');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $this->alertModel->update((int)$id, [
+            'trang_thai' => 'nhap',
+            'ghi_chu_duyet' => null,
+        ]);
+
+        $this->setFlashMessage('Đã gửi duyệt lại cảnh báo.', 'success');
+        $this->redirect('can-bo/canh-bao');
+    }
+
+    public function deleteAlert($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $staffId = (int)$this->auth->getUserId();
+        $alert = $this->alertModel->findById((int)$id);
+        if (!$alert || (int)$alert['id_can_bo'] !== $staffId) {
+            $this->setFlashMessage('Bạn không có quyền xóa cảnh báo này.', 'danger');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        if (($alert['trang_thai'] ?? '') === 'hien_thi') {
+            $this->setFlashMessage('Cảnh báo đang hiển thị nên không thể xóa.', 'warning');
+            $this->redirect('can-bo/canh-bao');
+            return;
+        }
+
+        $this->alertModel->delete((int)$id);
+        $this->setFlashMessage('Đã xóa cảnh báo.', 'success');
         $this->redirect('can-bo/canh-bao');
     }
 

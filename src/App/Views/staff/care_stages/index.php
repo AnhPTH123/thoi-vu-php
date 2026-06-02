@@ -6,7 +6,8 @@ function csStatusBadge($status) {
     return match($status) {
         'da_duyet' => '<span class="status-badge status-approved">Đã duyệt</span>',
         'cho_duyet' => '<span class="status-badge status-pending">Chờ duyệt</span>',
-        'tra_lai' => '<span class="status-badge status-rejected">Trả lại</span>',
+        'tra_lai' => '<span class="status-badge status-rejected">Đã bị trả lại</span>',
+        'an' => '<span class="status-badge status-hidden">Không đăng thành công</span>',
         default => '<span class="status-badge status-draft">' . htmlspecialchars($status) . '</span>',
     };
 }
@@ -122,6 +123,8 @@ foreach ($records as $row) {
                                 <th>Giai đoạn</th>
                                 <th>Thời gian</th>
                                 <th>Trạng thái</th>
+                                <th style="min-width:260px;">Lý do trả lại</th>
+                                <th class="text-end">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -131,6 +134,31 @@ foreach ($records as $row) {
                                     <td class="fw-semibold"><?= htmlspecialchars($row['ten_giai_doan']) ?></td>
                                     <td class="text-muted small"><?= htmlspecialchars($row['thoi_gian_ke_tu_gieo'] ?? '—') ?></td>
                                     <td><?= csStatusBadge($row['trang_thai']) ?></td>
+                                    <td>
+                                        <?php if (($row['trang_thai'] ?? '') === 'tra_lai' && !empty($row['ghi_chu_duyet'])): ?>
+                                            <div class="small">
+                                                <strong>Lý do trả lại:</strong><br>
+                                                <?= nl2br(htmlspecialchars($row['ghi_chu_duyet'])) ?>
+                                            </div>
+                                        <?php else: ?>
+                                            <span class="text-muted">—</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="text-end">
+                                        <a href="<?= BASE_URL ?>/can-bo/ky-thuat/sua/<?= (int)$row['id'] ?>" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit me-1"></i>Sửa
+                                        </a>
+                                        <?php if (($row['trang_thai'] ?? '') === 'tra_lai'): ?>
+                                            <form method="POST" action="<?= BASE_URL ?>/can-bo/ky-thuat/gui-duyet/<?= (int)$row['id'] ?>" class="d-inline">
+                                                <button class="btn btn-outline-success btn-sm" title="Gửi lại duyệt"><i class="fas fa-paper-plane me-1"></i>Gửi lại</button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <?php if (($row['trang_thai'] ?? '') !== 'da_duyet'): ?>
+                                            <form method="POST" action="<?= BASE_URL ?>/can-bo/ky-thuat/xoa/<?= (int)$row['id'] ?>" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa giai đoạn kỹ thuật này?');">
+                                                <button class="btn btn-outline-danger btn-sm"><i class="fas fa-trash me-1"></i>Xóa</button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

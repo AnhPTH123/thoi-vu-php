@@ -7,6 +7,7 @@ use App\Models\AdministrativeUnit;
 use App\Models\CareStage;
 use App\Models\Crop;
 use App\Models\CropCalendar;
+use App\Models\Alert;
 use App\Models\SystemSettings;
 use App\Models\User;
 
@@ -16,6 +17,7 @@ class AdminController extends BaseController
     private $cropModel;
     private $calendarModel;
     private $careStageModel;
+    private $alertModel;
     private $unitModel;
     private $settingsModel;
 
@@ -28,6 +30,7 @@ class AdminController extends BaseController
         $this->cropModel = new Crop();
         $this->calendarModel = new CropCalendar();
         $this->careStageModel = new CareStage();
+        $this->alertModel = new Alert();
         $this->unitModel = new AdministrativeUnit();
         $this->settingsModel = new SystemSettings();
     }
@@ -37,6 +40,7 @@ class AdminController extends BaseController
         $pendingCrops = $this->cropModel->getPendingForApproval();
         $pendingCalendars = $this->calendarModel->getPendingForApproval();
         $pendingCareStages = $this->careStageModel->getPendingForApproval();
+        $latestAlerts = $this->alertModel->getLatestPendingForApproval(6);
 
         $stats = [
             'total_staff' => $this->userModel->countByRole('can_bo'),
@@ -51,6 +55,7 @@ class AdminController extends BaseController
             'pendingCrops' => array_slice($pendingCrops, 0, 6),
             'pendingCalendars' => array_slice($pendingCalendars, 0, 6),
             'pendingCareStages' => array_slice($pendingCareStages, 0, 6),
+            'latestAlerts' => $latestAlerts,
             'title' => 'Bảng điều khiển quản trị',
         ]);
     }
@@ -253,6 +258,7 @@ class AdminController extends BaseController
             'pendingCrops' => $this->cropModel->getPendingForApproval(),
             'pendingCalendars' => $this->calendarModel->getPendingForApproval(),
             'pendingCareStages' => $this->careStageModel->getPendingForApproval(),
+            'pendingAlerts' => $this->alertModel->getPendingForApproval(),
             'title' => 'Duyệt nội dung',
         ]);
     }
@@ -299,6 +305,21 @@ class AdminController extends BaseController
         $note = trim($_POST['ghi_chu'] ?? 'Cán bộ vui lòng viết rõ hơn hướng dẫn thao tác.');
         $this->careStageModel->update($id, ['trang_thai' => 'tra_lai', 'ghi_chu_duyet' => $note]);
         $this->setFlashMessage('Đã trả lại hướng dẫn kỹ thuật.', 'warning');
+        $this->redirect('admin/duyet-noi-dung');
+    }
+
+    public function approveAlert($id)
+    {
+        $this->alertModel->update($id, ['trang_thai' => 'hien_thi', 'ghi_chu_duyet' => null]);
+        $this->setFlashMessage('Đã duyệt cảnh báo thời vụ.', 'success');
+        $this->redirect('admin/duyet-noi-dung');
+    }
+
+    public function rejectAlert($id)
+    {
+        $note = trim($_POST['ghi_chu'] ?? 'Cán bộ vui lòng bổ sung thông tin cảnh báo.');
+        $this->alertModel->update($id, ['trang_thai' => 'an', 'ghi_chu_duyet' => $note]);
+        $this->setFlashMessage('Đã trả lại cảnh báo thời vụ.', 'warning');
         $this->redirect('admin/duyet-noi-dung');
     }
 

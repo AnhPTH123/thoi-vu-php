@@ -47,7 +47,30 @@ class HomeController extends BaseController
         $weather = $this->weatherModel->getByUnitWithForecast($weatherUnitId);
         $activeSeasons = $this->seasonModel->findByMonth($month);
         $recommendedCrops = $this->cropModel->getRecommendedByMonth($month, $selectedUnitId, 8);
-        $alerts = $this->alertModel->getActiveByUnit($selectedUnitId, 6);
+
+        // Bổ sung cây mới (đã duyệt) để mục gợi ý luôn tự cập nhật khi Admin duyệt thêm cây trồng.
+        // Không đổi DB: chỉ xử lý hiển thị.
+        $newCropsResult = $this->cropModel->getApprovedList([
+            'id_don_vi' => $selectedUnitId,
+        ], 1, 8);
+        $newCrops = $newCropsResult['data'] ?? [];
+
+        if (count($recommendedCrops) < 8 && !empty($newCrops)) {
+            $existingIds = array_map(fn($c) => (int)$c['id'], $recommendedCrops);
+            foreach ($newCrops as $crop) {
+                if (count($recommendedCrops) >= 8) {
+                    break;
+                }
+                if (in_array((int)$crop['id'], $existingIds, true)) {
+                    continue;
+                }
+                $recommendedCrops[] = $crop;
+                $existingIds[] = (int)$crop['id'];
+            }
+        }
+
+        // Trang chủ chỉ hiển thị 2-3 cảnh báo mới/quan trọng nhất.
+        $alerts = $this->alertModel->getActiveByUnit($selectedUnitId, 3, null, true);
 
         $this->view('home/index', [
             'districts' => $districts,
@@ -58,6 +81,7 @@ class HomeController extends BaseController
             'activeSeasons' => $activeSeasons,
             'recommendedCrops' => $recommendedCrops,
             'alerts' => $alerts,
+            'newCrops' => array_slice($newCrops, 0, 6),
             'title' => 'Tra cứu lịch thời vụ Sơn La',
         ]);
     }

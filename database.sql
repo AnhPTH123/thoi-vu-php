@@ -179,6 +179,7 @@ CREATE TABLE `canh_bao` (
   `thoi_gian_ket_thuc` datetime NOT NULL,
   `trang_thai` enum('nhap','hien_thi','het_han','an') NOT NULL DEFAULT 'hien_thi',
   `id_can_bo` int NOT NULL,
+  `ghi_chu_duyet` text DEFAULT NULL,
   `ngay_tao` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `idx_canh_bao_don_vi` (`id_don_vi`),
